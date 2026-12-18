@@ -167,7 +167,7 @@ async function persistCollections(botId, data) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, `http://\${req.headers.host || "localhost"}`);
+    const url = new URL(req.url, "http://localhost");
     if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type,authorization" }); return res.end(); }
     if (req.method === "GET" && url.pathname === "/api/health") return json(res, 200, { ok: true, service: "bot-command-center", mode: "read-only", database: dbReady ? "connected" : "unavailable", authConfigured: !!ADMIN_PASSWORD, time: new Date().toISOString() });
     if (req.method === "GET" && url.pathname === "/api/session") return json(res, 200, { authConfigured: !!ADMIN_PASSWORD, authenticated: !!sessionFor(req) });
