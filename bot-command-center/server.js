@@ -181,18 +181,18 @@ const server = http.createServer(async (req, res) => {
         return json(res, 401, { error: "Invalid password" });
       }
       loginAttempts.delete(ip); const token = randomBytes(32).toString("base64url"); sessions.set(token,Date.now()+SESSION_TTL_MS);
-      return json(res, 200, { authenticated:true }, { "set-cookie": `cc_session=\${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200` });
+      return json(res, 200, { authenticated:true }, { "set-cookie": `cc_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200` });
     }
     if (req.method === "POST" && url.pathname === "/api/logout") {
       const token=sessionFor(req); if(token) sessions.delete(token);
       return json(res,200,{authenticated:false},{ "set-cookie":"cc_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0" });
     }
     if (req.method === "POST" && url.pathname.startsWith("/api/heartbeat/")) {
-      if (!INGEST_TOKEN || !safeEqual(req.headers.authorization || "", `Bearer \${INGEST_TOKEN}`)) return json(res, 401, { error: "Unauthorized" });
+      if (!INGEST_TOKEN || !safeEqual(req.headers.authorization || "", `Bearer ${INGEST_TOKEN}`)) return json(res, 401, { error: "Unauthorized" });
       const botId=url.pathname.split("/").pop(); const bot=state.get(botId); if(!bot) return json(res,404,{error:"Unknown bot id"});
       const data=await body(req);
       const numericFields=["equity","balance","pnlToday","pnlTotal","realizedPnl","unrealizedPnl","winRate","openPositions","tradesToday","dailyDrawdownPct","marginUsedPct","fees","fundingFees"];
-      for(const key of numericFields) if(data[key]!==undefined && num(data[key])===null) return json(res,400,{error:`Invalid numeric field: \${key}`});
+      for(const key of numericFields) if(data[key]!==undefined && num(data[key])===null) return json(res,400,{error:`Invalid numeric field: ${key}`});
       bot.lastHeartbeat=new Date().toISOString();
       bot.telemetry=Object.fromEntries(numericFields.map(k=>[k,data[k]===undefined?null:num(data[k])]));
       bot.telemetry.exchangeConnected=typeof data.exchangeConnected==="boolean"?data.exchangeConnected:null;
