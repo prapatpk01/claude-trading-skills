@@ -189,7 +189,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname.startsWith("/api/heartbeat/")) {
       if (!INGEST_TOKEN || !safeEqual(req.headers.authorization || "", `Bearer ${INGEST_TOKEN}`)) return json(res, 401, { error: "Unauthorized" });
-      const botId=url.pathname.split("/").pop(); const bot=state.get(botId); if(!bot) return json(res,404,{error:"Unknown bot id"});
+      const requestedBotId=url.pathname.split("/").pop(); const botId=requestedBotId==="adaptive-engine"?"adaptive":requestedBotId; const bot=state.get(botId); if(!bot) return json(res,404,{error:"Unknown bot id"});
       const data=await body(req);
       const numericFields=["equity","balance","pnlToday","pnlTotal","realizedPnl","unrealizedPnl","winRate","openPositions","tradesToday","dailyDrawdownPct","marginUsedPct","fees","fundingFees"];
       for(const key of numericFields) if(data[key]!==undefined && num(data[key])===null) return json(res,400,{error:`Invalid numeric field: ${key}`});
