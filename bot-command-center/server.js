@@ -232,4 +232,4 @@ const server = http.createServer(async (req, res) => {
     return json(res,404,{error:"Not found"});
   } catch(e) { console.error("Request failed:",e.message); return json(res,400,{error:e.message||"Bad request"}); }
 });
-server.listen(PORT,"0.0.0.0",async()=>{ console.log(`Bot Command Center listening on \${PORT}`); await initDb(); });
+server.listen(PORT,"0.0.0.0",async()=>{ console.log(`Bot Command Center listening on ${PORT}`); await initDb(); });
