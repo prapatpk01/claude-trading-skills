@@ -219,7 +219,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method==="GET" && url.pathname==="/api/performance") {
       const days=Math.min(30,Math.max(1,Number(url.searchParams.get("days")||30)));
-      const r=await dbQuery(\`SELECT bot_id,date_trunc('day',captured_at) AS day,max(equity) AS equity,max(balance) AS balance,max(pnl_total) AS pnl_total FROM metric_snapshots WHERE captured_at>now()-($1||' days')::interval GROUP BY bot_id,date_trunc('day',captured_at) ORDER BY day\`,[days]);
+      const r=await dbQuery(\`SELECT bot_id,date_trunc('day',captured_at) AS day,max(equity) AS equity,max(balance) AS balance,max(pnl_total) AS pnl_total FROM metric_snapshots WHERE captured_at>now()-make_interval(days => $1::int) GROUP BY bot_id,date_trunc('day',captured_at) ORDER BY day\`,[days]);
       const t=await dbQuery("SELECT bot_id,count(*)::int AS trades,sum(net_pnl) AS net_pnl,count(*) FILTER (WHERE net_pnl>0)::int AS wins,count(*) FILTER (WHERE net_pnl<0)::int AS losses,avg(net_pnl) AS avg_trade FROM trades GROUP BY bot_id");
       return json(res,200,{snapshots:r.rows,tradeStats:t.rows,days});
     }
